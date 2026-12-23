@@ -1,0 +1,7 @@
+node_modules/
+*.zip
+*.cjs
+previews/*
+!previews/shore-concept.png
+.env*
+*.log
