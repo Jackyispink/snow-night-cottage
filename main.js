@@ -407,7 +407,7 @@ function pick(x,y,act){
  }
 }
 // Relative mouse look, without edge scrolling or continuous rotation.
-let enterOnClick=true,lookEnabled=false,lastMouse=null,sensitivity=1
+let manualPointer=false,enterOnClick=true,lookEnabled=false,lastMouse=null,sensitivity=1
 try{sensitivity=T.MathUtils.clamp(Number(localStorage.getItem('snowSensitivity'))||1,.35,2)}catch{}
 function stopLook(){lastMouse=null}
 const locked=()=>document.pointerLockElement===view
@@ -417,16 +417,16 @@ dot.hidden=true
 document.body.append(dot)
 document.addEventListener('pointerlockchange',()=>{
  stopLook();drag=null;dot.hidden=!locked()
- lookEnabled=locked();enterOnClick=false
+ lookEnabled=locked();enterOnClick=!lookEnabled&&!manualPointer
  keys={};destination=null;pace=0
 })
 function enterFirstPerson(){
- enterOnClick=false;stopLook();destination=null
- const fallback=()=>{if(!locked()){stopLook();lookEnabled=true}}
+ manualPointer=false;enterOnClick=false;stopLook();destination=null
+ const fallback=()=>{if(!locked()&&!manualPointer){stopLook();lookEnabled=true;enterOnClick=!!view.requestPointerLock}}
  if(!view.requestPointerLock){fallback();return}
  try{view.requestPointerLock()?.catch(fallback)}catch{fallback()}
 }
-document.addEventListener('pointerlockerror',()=>{if(!locked())lookEnabled=true})
+document.addEventListener('pointerlockerror',()=>{if(!locked()&&!manualPointer){lookEnabled=true;enterOnClick=true}})
 document.addEventListener('mousemove',e=>{if(locked())mouseLook(e)})
 function mouseLook(e){
  if(changing||panel.open||!lookEnabled){stopLook();return}
@@ -446,7 +446,7 @@ panel.addEventListener('close',stopLook)
 view.onpointerleave=stopLook
 window.addEventListener('resize',stopLook)
 document.addEventListener('visibilitychange',stopLook)
-view.onpointerdown=e=>{if(e.pointerType==="mouse"){if(e.button===0&&!changing&&enterOnClick){enterFirstPerson();return}if(e.button===0&&!changing)pick(locked()?innerWidth/2:e.clientX,locked()?innerHeight/2:e.clientY,true);return}stopLook();if(changing)return;if(!touch||e.pointerId===touch[0]||!drag)drag=[e.clientX,e.clientY,yaw,pitch,e.pointerId];view.setPointerCapture(e.pointerId)}
+view.onpointerdown=e=>{if(e.pointerType==="mouse"){if(panel.open)return;if(e.button===0&&!changing&&!locked()&&enterOnClick){enterFirstPerson();return}if(e.button===0&&!changing)pick(locked()?innerWidth/2:e.clientX,locked()?innerHeight/2:e.clientY,true);return}stopLook();if(changing)return;if(!touch||e.pointerId===touch[0]||!drag)drag=[e.clientX,e.clientY,yaw,pitch,e.pointerId];view.setPointerCapture(e.pointerId)}
 view.onpointermove=e=>{
  if(e.pointerType==='mouse'){
  if(!locked()){mouseLook(e);pick(e.clientX,e.clientY,false)}
@@ -494,12 +494,12 @@ window.onkeydown=e=>{
  return
  }
  if(['KeyM','KeyL'].includes(e.code)&&!e.repeat){
- if(locked())document.exitPointerLock()
- else if(lookEnabled){lookEnabled=false;stopLook()}
+ if(locked()){manualPointer=true;document.exitPointerLock()}
+ else if(lookEnabled){manualPointer=true;enterOnClick=false;lookEnabled=false;stopLook()}
  else enterFirstPerson()
  return
  }
- if(e.code==='Escape'&&lookEnabled&&!locked()){lookEnabled=false;stopLook();return}
+ if(e.code==='Escape'&&!locked()&&!seat){manualPointer=false;enterOnClick=true;lookEnabled=false;stopLook();return}
  if(lookEnabled&&e.code==='KeyF'){
  if(!e.repeat)pick(innerWidth/2,innerHeight/2,true)
  return
