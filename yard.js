@@ -81,7 +81,7 @@ export function yard({scene,room,cam,box,group,ball,ring,cyl,wood,green,red,gold
  }
  for(let i=0;i<14;i++)box(yard,wood,0,.004,19.9+i*.76,2.24,.05,.72)
  for(let s of [-1,1])for(let i=0;i<4;i++){
- const p=group(yard,s*(2.8+Math.random()),0,26+i*1.56)
+ const p=group(yard,s*(5.9+Math.random()),0,26+i*1.56)
  for(let j=0;j<3;j++){cyl(p,pine,0,1.7+j,0,.03,3,1.46-j*.29);cyl(p,snow,0,2.07+j,0,.03,2.4,1.19-j*.22)}
  }
  const friend=group(yard,3.6,0,19)
@@ -117,3 +117,4 @@ export function yard({scene,room,cam,box,group,ball,ring,cyl,wood,green,red,gold
  }
  }
 }
+
